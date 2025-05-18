@@ -1,4 +1,3 @@
-
 ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 KOTLIN_VERSION ?= 2.1.21
@@ -10,12 +9,10 @@ BUILDTOOLS_VERSION ?= $(APILEVEL).0.0
 PATHS ?= $(ANDROID_SDK)/build-tools/$(BUILDTOOLS_VERSION)
 
 KEYSTORE ?= crypto/sample.keystore
-
 KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbrains.kotlin.android:experimental=true -P plugin:org.jetbrains.kotlin.android.extensions:serialization=true
-
 PREFIX ?= PATH="$(PATHS):$(PATH)"
-
 CURL_JAR ?= curl -fSSL --progress-bar https://repo1.maven.org/maven2
+CI_IMAGE ?= ghcr.io/sgammon/android-by-hand/ci
 
 ifeq ($(USE_ELIDE),yes)
 KOTLINC ?= elide kotlinc --
@@ -76,5 +73,8 @@ build/signed.apk: build/linked.apk
 
 build/release.apk: build/signed.apk
 	$(PREFIX) zipalign -p -f -v 4 ./build/signed.apk ./build/release.apk
+
+ci-image:
+	docker buildx build --push -t $(CI_IMAGE):latest ./.github/scripts
 
 .PHONY: build prep
