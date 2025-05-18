@@ -10,12 +10,12 @@ name: "Job - Build"
                 default: "ubuntu-latest"
             image:
                 type: string
-                description: "CI Container Image"
+                description: "CI Image"
                 default: "ghcr.io/sgammon/android-by-hand/ci"
             version:
                 type: string
-                description: "CI Container Image Version"
-                default: "@sha256:5cde179d6538d93bcca8856c772e85323fd9c7fd9842d894c17d94a6cde9036c"
+                description: "CI Image Version"
+                default: "@sha256:07d50a8efac5baca9cf36bf04073329fcb04d0e66167382f2ec92bfe2ba3fe61"
         outputs:
             artifact-id:
                 description: "Artifact ID"
