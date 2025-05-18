@@ -7,7 +7,7 @@ source ./android_config.sh
 # ----- Android CLI Tools
 
 echo "Setting up Android CLI Tools..."
-wget "https://dl.google.com/android/repository/commandlinetools-linux-${CLITOOLS_VERSION}.zip"
+curl -fSSL --tlsv1.2 --progress-bar "https://dl.google.com/android/repository/commandlinetools-linux-${CLITOOLS_VERSION}.zip"
 echo "Unpacking Android CLI Tools..."
 mkdir -p /opt/android/sdk
 unzip commandlinetools-linux-${CLITOOLS_VERSION}.zip -d /opt/android/sdk
@@ -19,7 +19,7 @@ mv /opt/android/sdk/cmdline-tools-latest /opt/android/sdk/cmdline-tools/latest
 # ---- Android Platform Tools
 
 echo "Setting up Android Tools..."
-wget https://dl.google.com/android/repository/platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip
+curl -fSSL --tlsv1.2 --progress-bar https://dl.google.com/android/repository/platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip
 echo "Unpacking Android Tools..."
 mkdir -p /opt/android/sdk
 unzip platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip -d /opt/android/sdk
@@ -58,7 +58,7 @@ if [ "$ENABLE_SDK" = "false" ]; then
 fi
 
 echo "Setting up Android SDK (API Level ${ANDROID_APILEVEL})..."
-wget https://redirector.gvt1.com/edgedl/android/studio/ide-zips/${STUDIO_VERSION}/android-studio-${STUDIO_VERSION}-${TOOLS_PLATFORM}.tar.gz
+curl -fSSL --tlsv1.2 --progress-bar https://redirector.gvt1.com/edgedl/android/studio/ide-zips/${STUDIO_VERSION}/android-studio-${STUDIO_VERSION}-${TOOLS_PLATFORM}.tar.gz
 echo "${ANDROID_SDK_SHA256}  android-studio-${STUDIO_VERSION}-${TOOLS_PLATFORM}.tar.gz" | sha256sum -c -
 if [ $? -ne 0 ]; then
     echo "SHA256 checksum verification failed!"

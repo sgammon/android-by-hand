@@ -7,7 +7,7 @@ export KOTLIN_HASH="a118197b0de55ffab2bc8d5cd03a5e39033cfb53383d6931bc761dec0784
 
 echo "Installing Kotlin (version $KOTLIN_VERSION)..."
 mkdir -p /opt/kotlinc
-wget https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip
+curl -fSSL --tlsv1.2 --progress-bar https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip
 
 echo "Verifying Kotlin checksum..."
 echo "${KOTLIN_HASH}  kotlin-compiler-${KOTLIN_VERSION}.zip" | sha256sum -c -

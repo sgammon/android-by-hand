@@ -13,7 +13,7 @@ PATHS ?= $(ANDROID_SDK)/build-tools/$(BUILDTOOLS_VERSION)
 KEYSTORE ?= crypto/sample.keystore
 KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbrains.kotlin.android:experimental=true -P plugin:org.jetbrains.kotlin.android.extensions:serialization=true
 PREFIX ?= PATH="$(PATHS):$(PATH)"
-CURL_JAR ?= curl -fSSL --progress-bar https://repo1.maven.org/maven2
+CURL_CENTRAL ?= curl -fSSL --tlsv1.2 --progress-bar https://repo1.maven.org/maven2
 CI_IMAGE ?= ghcr.io/sgammon/android-by-hand/ci
 CI_IMAGE_ALPINE ?= ghcr.io/sgammon/android-by-hand/ci-alpine
 DOCKER_BUILD ?= docker buildx build --attest type=provenance,mode=max --attest type=sbom
@@ -60,8 +60,13 @@ endif
 
 libs:  ## Install libraries from Maven in 'libs/'.
 	mkdir -p libs
-	$(CURL_JAR)/org/jetbrains/kotlin/kotlin-android-extensions/$(KOTLIN_VERSION)/kotlin-android-extensions-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions.jar
-	$(CURL_JAR)/org/jetbrains/kotlin/kotlin-android-extensions-runtime/$(KOTLIN_VERSION)/kotlin-android-extensions-runtime-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions-runtime.jar
+	$(CURL_CENTRAL)/org/jetbrains/kotlin/kotlin-android-extensions/$(KOTLIN_VERSION)/kotlin-android-extensions-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions.jar
+	$(CURL_CENTRAL)/org/jetbrains/kotlin/kotlin-android-extensions/$(KOTLIN_VERSION)/kotlin-android-extensions-$(KOTLIN_VERSION).jar.sha1 > libs/kotlin-android-extensions.jar.sha1
+	$(CURL_CENTRAL)/org/jetbrains/kotlin/kotlin-android-extensions-runtime/$(KOTLIN_VERSION)/kotlin-android-extensions-runtime-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions-runtime.jar
+	$(CURL_CENTRAL)/org/jetbrains/kotlin/kotlin-android-extensions-runtime/$(KOTLIN_VERSION)/kotlin-android-extensions-runtime-$(KOTLIN_VERSION).jar.sha1 > libs/kotlin-android-extensions-runtime.jar.sha1
+	echo "$$(cat libs/kotlin-android-extensions.jar.sha1 | xargs)  libs/kotlin-android-extensions.jar" | sha1sum -c
+	echo "$$(cat libs/kotlin-android-extensions-runtime.jar.sha1 | xargs)  libs/kotlin-android-extensions-runtime.jar" | sha1sum -c
+	@echo "Dependencies installed and verified."
 
 build/classes:
 	mkdir -p build/classes

@@ -14,7 +14,6 @@ contents:
     - gzip
     - zip
     - ca-certificates
-    - wget
     - git
     - curl
     - tree
