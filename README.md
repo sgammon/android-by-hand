@@ -8,6 +8,8 @@ Instead, the app is assembled "by hand" on the command line, using tools like `k
 
 Android tooling can seem confusing and complex. Built this way, one can see every single step between source code and a running app, with no magic.
 
+This sample currently uses **Android API level 34** with **Kotlin 2.1.10**.
+
 ## Usage
 
 1) Clone the repo
@@ -46,4 +48,32 @@ The CI setup for this repo uses stock GitHub Actions runners. How is it able to 
 3) The APK is published as a workflow artifact.
 
 All of this happens within a [Reusable Workflow][1] which can be dispatched consistently from `main` `push` events and PR events. Subsequent workflow steps, like testing, can use the artifact parameters to download the resulting APK and do stuff with it.
+
+### Build Avoidance/Performance
+
+Despite the quick build speed, this repo doesn't make use of fancy runners or GHA caching. The app is built from scratch each time (it's just one file, but, you know). It never changes, so caching would be cheating in this demonstration.
+
+Other avoidance:
+
+- [ ] The Android app is only built if needed
+- [ ] When it changes, the Android app is tested
+
+### Supply Chain Security
+
+This repo attempts to be minimal, secure, and manual all at once (an interestin mix!).
+
+- [ ] Strict workflow security: minimal permissions, sudo blocking, net auditing/blocking (StepSecurity)
+- [ ] Automatic dependency updates ([Dependabot][5])
+- [ ] All downloads (dependencies, containers, and so on) are pinned and verified with at least a sha256 digest
+- [ ] Minimal surface: no public images, few CI dependencies, strong base images ([Chainguard][2])
+- [ ] Minimal secret sharing: signer material only accessible to release env
+- [ ] [Sigstore][3] verification
+- [ ] [SLSA Level III][4] support
+
+[0]: https://github.com/sgammon/android-by-hand/pkgs/container/android-by-hand%2Fci
+[1]: https://docs.github.com/en/actions/sharing-automations/reusing-workflows
+[2]: https://chainguard.dev
+[3]: https://sigstore.dev
+[4]: https://slsa.dev
+[5]: https://github.com/dependabot
 
