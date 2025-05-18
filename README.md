@@ -37,3 +37,13 @@ git clone git@github.com:sgammon/android-by-hand.git && cd android-by-hand
 make
 ```
 
+## Sample CI
+
+The CI setup for this repo uses stock GitHub Actions runners. How is it able to build an Android app in less than a minute?
+
+1) The CI runner downloads a pre-built [container image][0] with a sealed Android build environment.
+2) Within that container, the app is cloned and built.
+3) The APK is published as a workflow artifact.
+
+All of this happens within a [Reusable Workflow][1] which can be dispatched consistently from `main` `push` events and PR events. Subsequent workflow steps, like testing, can use the artifact parameters to download the resulting APK and do stuff with it.
+
