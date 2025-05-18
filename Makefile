@@ -68,11 +68,16 @@ crypto:  ## Prepare signing material.
 	mkdir -p crypto
 	keytool -genkey -v -keystore $(KEYSTORE) -alias alias_name -keyalg RSA -keysize 2048 -validity 10000
 
-build/signed.apk: build/linked.apk
-	$(PREFIX) apksigner sign --ks $(KEYSTORE) --ks-pass pass:changeit --out ./build/signed.apk ./build/linked.apk
+build/signed.apk: build/aligned.apk
+	$(PREFIX) apksigner sign --ks $(KEYSTORE) --ks-pass pass:changeit --out ./build/signed.apk ./build/aligned.apk
 
-build/release.apk: build/signed.apk
-	$(PREFIX) zipalign -p -f -v 4 ./build/signed.apk ./build/release.apk
+build/aligned.apk: build/linked.apk
+	$(PREFIX) zipalign -p -f -v 4 ./build/linked.apk ./build/aligned.apk
+
+build/release.apk: build/signed.apk build/aligned.apk
+	cp -fv ./build/signed.apk ./build/release.apk
+	@echo "Release APK is ready: ./build/release.apk"
+	@-du -h ./build/release.apk
 
 ci-image:  ## Build the CI image.
 	docker buildx build --push -t $(CI_IMAGE):latest ./.github/scripts

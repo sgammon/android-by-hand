@@ -65,4 +65,4 @@ jobs:
                 name: apks-${{ github.sha }}
                 compression-level: 2
                 if-no-files-found: error
-                path: build/*.apk
+                path: build/release.apk
