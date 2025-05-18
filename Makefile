@@ -22,25 +22,25 @@ KOTLINC ?= kotlinc
 JAVAC ?= javac
 endif
 
-all: prep libs build
+all: prep libs build  ## Prepare deps and then build.
 
-rebuild:
+rebuild:  ## Clean built outputs and re-build.
 	$(MAKE) clean
 	sleep 1
 	echo "-----------"
 	$(MAKE) all
 
-clean:
+clean:  ## Clean built outputs (safe).
 	rm -fr build
 
-distclean: clean
+distclean: clean  ## Clean build outputs, dependencies, and crypto.
 	rm -fr crypto libs
 
-prep: crypto
+prep: crypto  ## Prepare things like signing material.
 
-build: libs build/classes/com/sample build/dex build/linked.apk build/signed.apk build/release.apk
+build: libs build/classes/com/sample build/dex build/linked.apk build/signed.apk build/release.apk  ## Build all targets.
 
-libs:
+libs:  ## Install libraries from Maven in 'libs/'.
 	mkdir -p libs
 	$(CURL_JAR)/org/jetbrains/kotlin/kotlin-android-extensions/$(KOTLIN_VERSION)/kotlin-android-extensions-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions.jar
 	$(CURL_JAR)/org/jetbrains/kotlin/kotlin-android-extensions-runtime/$(KOTLIN_VERSION)/kotlin-android-extensions-runtime-$(KOTLIN_VERSION).jar > libs/kotlin-android-extensions-runtime.jar
@@ -64,7 +64,7 @@ build/linked.apk: build/dex build/resources.zip
 	$(PREFIX) zip -j ./build/linked.apk ./build/dex/classes.dex
 	$(PREFIX) zip -r ./build/linked.apk ./build/assets/
 
-crypto:
+crypto:  ## Prepare signing material.
 	mkdir -p crypto
 	keytool -genkey -v -keystore $(KEYSTORE) -alias alias_name -keyalg RSA -keysize 2048 -validity 10000
 
@@ -74,7 +74,11 @@ build/signed.apk: build/linked.apk
 build/release.apk: build/signed.apk
 	$(PREFIX) zipalign -p -f -v 4 ./build/signed.apk ./build/release.apk
 
-ci-image:
+ci-image:  ## Build the CI image.
 	docker buildx build --push -t $(CI_IMAGE):latest ./.github/scripts
+
+help:  ## Show this help text ('make help').
+	$(info Android by Hand:)
+	@grep -E '^[a-z1-9A-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: build prep
