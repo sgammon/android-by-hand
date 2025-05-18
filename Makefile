@@ -20,7 +20,7 @@ DOCKER_BUILD ?= docker buildx build --attest type=provenance,mode=max --attest t
 ifeq ($(COSIGN),yes)
 COSIGN_CMD ?= cosign
 else
-COSIGN_CMD ?= echo "cosign skipped: cosign"
+COSIGN_CMD ?= @echo "cosign skipped: cosign"
 endif
 
 ifeq ($(USE_ELIDE),yes)
@@ -90,6 +90,7 @@ build/release.apk: build/signed.apk build/aligned.apk
 
 ci-image:  ## Build the CI image.
 	$(DOCKER_BUILD) --push -t $(CI_IMAGE):latest -f ./.github/scripts/Dockerfile.ubuntu ./.github/scripts
+	$(COSIGN_CMD) sign $$(docker inspect --format='{{index .RepoDigests 0}}' $(CI_IMAGE):latest)
 
 ci-image-alpine:  ## Build the CI image (Alpine).
 	apko build .github/ci-img-alpine.yaml $(CI_IMAGE_ALPINE):latest ./.github/ci-img-alpine.tar
@@ -98,6 +99,9 @@ ci-image-alpine:  ## Build the CI image (Alpine).
 	docker push $(CI_IMAGE_ALPINE):latest-amd64
 	docker push $(CI_IMAGE_ALPINE):latest-arm64
 	docker push $(CI_IMAGE_ALPINE)-runner:latest-amd64
+	$(COSIGN_CMD) sign $$(docker inspect --format='{{index .RepoDigests 0}}' $(CI_IMAGE_ALPINE):latest-amd64)
+	$(COSIGN_CMD) sign $$(docker inspect --format='{{index .RepoDigests 0}}' $(CI_IMAGE_ALPINE):latest-arm64)
+	$(COSIGN_CMD) sign $$(docker inspect --format='{{index .RepoDigests 0}}' $(CI_IMAGE_ALPINE)-runner:latest-amd64)
 
 ci-image-inspect:  ## Inspect the Ubuntu CI image.
 	dive ghcr.io/sgammon/android-by-hand/ci:latest

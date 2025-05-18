@@ -62,10 +62,14 @@ Other avoidance:
 
 This repo attempts to be minimal, secure, and manual all at once (an interestin mix!).
 
+- [x] Android app built in cleanroom environment
+- [x] Automatic dependency updates ([Dependabot][5])
+- [x] Container images use [SBOMs][6] and [provenance attestations][7]
+- [x] Minimal surface: no public images, few CI dependencies, strong base images ([Chainguard][2])
+- [x] [Sigstore][3] attestation
+- [ ] CI images are built in a cleanroom environment
 - [ ] Strict workflow security: minimal permissions, sudo blocking, net auditing/blocking (StepSecurity)
-- [ ] Automatic dependency updates ([Dependabot][5])
 - [ ] All downloads (dependencies, containers, and so on) are pinned and verified with at least a sha256 digest
-- [ ] Minimal surface: no public images, few CI dependencies, strong base images ([Chainguard][2])
 - [ ] Minimal secret sharing: signer material only accessible to release env
 - [ ] [Sigstore][3] verification
 - [ ] [SLSA Level III][4] support
@@ -76,4 +80,5 @@ This repo attempts to be minimal, secure, and manual all at once (an interestin 
 [3]: https://sigstore.dev
 [4]: https://slsa.dev
 [5]: https://github.com/dependabot
-
+[6]: https://docs.docker.com/build/metadata/attestations/sbom/
+[7]: https://docs.docker.com/build/metadata/attestations/slsa-provenance/
