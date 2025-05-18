@@ -36,6 +36,16 @@ prep                          Prepare things like signing material.
 rebuild                       Clean built outputs and re-build.
 ```
 
+Certain flags affect the build, i.e. `make SOME_FLAG=[yes/no/or a value]`:
+
+```
+SIGNING=[yes/no]        # Whether to sign the APK during the build
+COSIGN=[yes/no]         # Whether to invoke Cosign to attest container images to Sigstore
+APILEVEL=[...]          # Android API level to build against; defaults to `34` at this time.
+KOTLIN_VERSION=[...]    # Kotlin version to use; defaults to `2.1.21` at this time.
+USE_ELIDE=[yes/no]      # Whether to use Elide during the build.
+```
+
 tl;dr:
 ```
 git clone git@github.com:sgammon/android-by-hand.git && cd android-by-hand
