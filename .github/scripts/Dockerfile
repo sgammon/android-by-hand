@@ -12,7 +12,8 @@ RUN apt-get update \
       tree \
       ca-certificates \
       openjdk-21-jdk \
-      make;
+      make \
+      zip;
 
 COPY android_config.sh /android_config.sh
 COPY android_setup.sh /android_setup.sh

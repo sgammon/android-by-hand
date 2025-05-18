@@ -13,3 +13,6 @@ jobs:
         name: "Build"
         uses: ./.github/workflows/job.build.yml
         secrets: inherit
+        permissions:
+            contents: read
+            packages: read
