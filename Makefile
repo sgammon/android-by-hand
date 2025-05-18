@@ -3,6 +3,7 @@ APILEVEL ?= 34
 KOTLIN_VERSION ?= 2.1.21
 USE_ELIDE ?= no
 COSIGN ?= no
+SIGNING ?= yes
 
 ANDROID_JAR ?= $(ANDROID_SDK)/platforms/android-$(APILEVEL)/android.jar
 CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
@@ -45,9 +46,17 @@ clean:  ## Clean built outputs (safe).
 distclean: clean  ## Clean build outputs, dependencies, and crypto.
 	rm -fr crypto libs
 
-prep: crypto  ## Prepare things like signing material.
+ifeq ($(SIGNING),yes)
+prep: crypto
+else
+prep:  ## Prepare things like signing material.
+endif
 
+ifeq ($(SIGNING),yes)
 build: libs build/classes/com/sample build/dex build/linked.apk build/signed.apk build/release.apk  ## Build all targets.
+else
+build: libs build/classes/com/sample build/dex build/linked.apk build/aligned.apk build/release.apk
+endif
 
 libs:  ## Install libraries from Maven in 'libs/'.
 	mkdir -p libs
@@ -83,10 +92,17 @@ build/signed.apk: build/aligned.apk
 build/aligned.apk: build/linked.apk
 	$(PREFIX) zipalign -p -f -v 4 ./build/linked.apk ./build/aligned.apk
 
+ifeq ($(SIGNING),yes)
 build/release.apk: build/signed.apk build/aligned.apk
 	cp -fv ./build/signed.apk ./build/release.apk
 	@echo "Release APK is ready: ./build/release.apk"
 	@-du -h ./build/release.apk
+else
+build/release.apk: build/aligned.apk
+	cp -fv ./build/aligned.apk ./build/release.apk
+	@echo "Release APK is ready (UNSIGNED): ./build/release.apk"
+	@-du -h ./build/release.apk
+endif
 
 ci-image:  ## Build the CI image.
 	$(DOCKER_BUILD) --push -t $(CI_IMAGE):latest -f ./.github/scripts/Dockerfile.ubuntu ./.github/scripts

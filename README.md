@@ -23,6 +23,9 @@ The Makefile is self documenting. Run `make help` to see a list of possible task
 Android by Hand:
 all                           Prepare deps and then build.
 build                         Build all targets.
+ci-image-alpine-inspect       Inspect the Alpine CI image.
+ci-image-alpine               Build the CI image (Alpine).
+ci-image-inspect              Inspect the Ubuntu CI image.
 ci-image                      Build the CI image.
 clean                         Clean built outputs (safe).
 crypto                        Prepare signing material.
