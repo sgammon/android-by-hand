@@ -1,3 +1,5 @@
 build/
 crypto/
 libs/
+.github/ci-img-alpine.tar
+sbom-*.spdx.json

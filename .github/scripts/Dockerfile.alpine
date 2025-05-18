@@ -1,0 +1,26 @@
+FROM ghcr.io/sgammon/android-by-hand/ci-alpine:latest-amd64
+
+LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
+
+ENV ANDROID_HOME=/opt/android/sdk \
+    PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+COPY android_config.sh /android_config.sh
+COPY android_setup.sh /android_setup.sh
+COPY elide_setup.sh /elide_setup.sh
+COPY kotlin_setup.sh /kotlin_setup.sh
+
+RUN chmod +x /*.sh \
+    && update-ca-certificates -f \
+    && /android_setup.sh \
+    && tree -L 4 /opt/android \
+    && /kotlin_setup.sh \
+    && /elide_setup.sh \
+    && rm /android_setup.sh /android_config.sh /kotlin_setup.sh /elide_setup.sh;
+
+RUN echo "Android build image:" \
+    && echo "  Android SDK: $(ls -l /opt/android/sdk)" \
+    && echo "  Java: $(java -version 2>&1 | head -n 1)" \
+    && echo "  Kotlin: $(kotlin -version 2>&1 | head -n 1)" \
+    && echo "  Elide: $(elide --version 2>&1 | head -n 1)" \
+    && echo "Done."

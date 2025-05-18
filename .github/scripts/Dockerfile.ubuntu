@@ -13,6 +13,7 @@ RUN apt-get update \
       ca-certificates \
       openjdk-21-jdk \
       make \
+      libgomp1 \
       zip;
 
 COPY android_config.sh /android_config.sh
@@ -39,4 +40,4 @@ RUN echo "Android build image:" \
     && echo "Done."
 
 ENV ANDROID_HOME=/opt/android/sdk \
-    PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin;
+    PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin;

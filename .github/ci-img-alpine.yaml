@@ -1,0 +1,35 @@
+# Buildable with `apko`:
+# https://github.com/chainguard-dev/apko
+
+contents:
+  repositories:
+    - https://dl-cdn.alpinelinux.org/alpine/edge/main
+    - https://dl-cdn.alpinelinux.org/alpine/edge/community
+  packages:
+    - alpine-base
+    - bash
+    - make
+    - unzip
+    - tar
+    - gzip
+    - zip
+    - ca-certificates
+    - wget
+    - git
+    - curl
+    - tree
+    - xz
+    - libgomp
+    - openjdk21
+
+cmd: /bin/bash -l
+
+environment:
+  PATH: /usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin:/usr/lib/jvm/java-21-openjdk/bin
+  JAVA_HOME: /usr/lib/jvm/java-21-openjdk
+  ANDROID_SDK_HOME: /root/.android
+  ANDROID_HOME: /opt/android/sdk
+
+archs:
+  - amd64
+  - arm64

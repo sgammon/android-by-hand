@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 export KOTLIN_VERSION="2.1.20"
 export KOTLIN_HASH="a118197b0de55ffab2bc8d5cd03a5e39033cfb53383d6931bc761dec0784891a"
 

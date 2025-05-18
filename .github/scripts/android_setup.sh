@@ -12,7 +12,9 @@ echo "Unpacking Android CLI Tools..."
 mkdir -p /opt/android/sdk
 unzip commandlinetools-linux-${CLITOOLS_VERSION}.zip -d /opt/android/sdk
 rm commandlinetools-linux-${CLITOOLS_VERSION}.zip
-chown -R $USER:$USER /opt/android/sdk
+mv /opt/android/sdk/cmdline-tools /opt/android/sdk/cmdline-tools-latest
+mkdir -p /opt/android/sdk/cmdline-tools
+mv /opt/android/sdk/cmdline-tools-latest /opt/android/sdk/cmdline-tools/latest
 
 # ---- Android Platform Tools
 
@@ -22,9 +24,8 @@ echo "Unpacking Android Tools..."
 mkdir -p /opt/android/sdk
 unzip platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip -d /opt/android/sdk
 rm platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip
-chown -R $USER:$USER /opt/android/sdk
 
-export PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export ANDROID_HOME=/opt/android/sdk
 
 # ---- SDKManager installations
@@ -44,12 +45,10 @@ echo "source /etc/environment" >> ~/.bashrc
 
 echo "Installing Android SDK components..."
 
-yes y | sdkmanager --sdk_root=/opt/android/sdk --install \
+yes y | sdkmanager --sdk_root=/opt/android/sdk --verbose --install \
     "platforms;android-${ANDROID_APILEVEL}" \
     "build-tools;${TOOLS_VERSION}" \
-    "emulator" \
-    "platform-tools" \
-    "cmdline-tools;latest"
+    "platform-tools";
 
 # ---- Android SDK
 
@@ -69,4 +68,3 @@ echo "Unpacking Android SDK..."
 mkdir -p /opt/android/sdk
 tar -xzf android-studio-${STUDIO_VERSION}-${TOOLS_PLATFORM}.tar.gz -C /opt/android/sdk --strip-components=1
 rm android-studio-${STUDIO_VERSION}-${TOOLS_PLATFORM}.tar.gz
-chown -R $USER:$USER /opt/android/sdk

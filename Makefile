@@ -2,6 +2,7 @@ ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 KOTLIN_VERSION ?= 2.1.21
 USE_ELIDE ?= no
+COSIGN ?= no
 
 ANDROID_JAR ?= $(ANDROID_SDK)/platforms/android-$(APILEVEL)/android.jar
 CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
@@ -13,6 +14,14 @@ KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbra
 PREFIX ?= PATH="$(PATHS):$(PATH)"
 CURL_JAR ?= curl -fSSL --progress-bar https://repo1.maven.org/maven2
 CI_IMAGE ?= ghcr.io/sgammon/android-by-hand/ci
+CI_IMAGE_ALPINE ?= ghcr.io/sgammon/android-by-hand/ci-alpine
+DOCKER_BUILD ?= docker buildx build --attest type=provenance,mode=max --attest type=sbom
+
+ifeq ($(COSIGN),yes)
+COSIGN_CMD ?= cosign
+else
+COSIGN_CMD ?= echo "cosign skipped: cosign"
+endif
 
 ifeq ($(USE_ELIDE),yes)
 KOTLINC ?= elide kotlinc --
@@ -31,7 +40,7 @@ rebuild:  ## Clean built outputs and re-build.
 	$(MAKE) all
 
 clean:  ## Clean built outputs (safe).
-	rm -fr build
+	rm -fr build .github/ci-img-alpine.tar
 
 distclean: clean  ## Clean build outputs, dependencies, and crypto.
 	rm -fr crypto libs
@@ -80,7 +89,21 @@ build/release.apk: build/signed.apk build/aligned.apk
 	@-du -h ./build/release.apk
 
 ci-image:  ## Build the CI image.
-	docker buildx build --push -t $(CI_IMAGE):latest ./.github/scripts
+	$(DOCKER_BUILD) --push -t $(CI_IMAGE):latest -f ./.github/scripts/Dockerfile.ubuntu ./.github/scripts
+
+ci-image-alpine:  ## Build the CI image (Alpine).
+	apko build .github/ci-img-alpine.yaml $(CI_IMAGE_ALPINE):latest ./.github/ci-img-alpine.tar
+	docker load < ./.github/ci-img-alpine.tar
+	$(DOCKER_BUILD) -t $(CI_IMAGE_ALPINE)-runner:latest-amd64 -f ./.github/scripts/Dockerfile.alpine ./.github/scripts
+	docker push $(CI_IMAGE_ALPINE):latest-amd64
+	docker push $(CI_IMAGE_ALPINE):latest-arm64
+	docker push $(CI_IMAGE_ALPINE)-runner:latest-amd64
+
+ci-image-inspect:  ## Inspect the Ubuntu CI image.
+	dive ghcr.io/sgammon/android-by-hand/ci:latest
+
+ci-image-alpine-inspect:  ## Inspect the Alpine CI image.
+	dive ghcr.io/sgammon/android-by-hand/ci-alpine-runner:latest-amd64
 
 help:  ## Show this help text ('make help').
 	$(info Android by Hand:)
