@@ -2,6 +2,8 @@
 ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 KOTLIN_VERSION ?= 2.1.21
+USE_ELIDE ?= no
+
 ANDROID_JAR ?= $(ANDROID_SDK)/platforms/android-$(APILEVEL)/android.jar
 CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
 BUILDTOOLS_VERSION ?= $(APILEVEL).0.0
@@ -12,6 +14,14 @@ KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbra
 PREFIX ?= PATH="$(PATHS):$(PATH)"
 
 CURL_JAR ?= curl -fSSL --progress-bar https://repo1.maven.org/maven2
+
+ifeq ($(USE_ELIDE),yes)
+KOTLINC ?= elide kotlinc --
+JAVAC ?= elide javac
+else
+KOTLINC ?= kotlinc
+JAVAC ?= javac
+endif
 
 all: prep libs build
 
@@ -40,7 +50,7 @@ build/classes:
 	mkdir -p build/classes
 
 build/classes/com/sample: build/classes
-	$(PREFIX) kotlinc -d build/classes -classpath $(CLASSPATH) src/main/java/MainActivity.kt
+	$(PREFIX) $(KOTLINC) -d build/classes -classpath $(CLASSPATH) src/main/java/MainActivity.kt
 
 build/dex: build/classes/com/sample
 	mkdir -p build/dex
