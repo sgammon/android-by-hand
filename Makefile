@@ -9,6 +9,8 @@ CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
 BUILDTOOLS_VERSION ?= $(APILEVEL).0.0
 PATHS ?= $(ANDROID_SDK)/build-tools/$(BUILDTOOLS_VERSION)
 
+KEYSTORE ?= crypto/sample.keystore
+
 KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbrains.kotlin.android:experimental=true -P plugin:org.jetbrains.kotlin.android.extensions:serialization=true
 
 PREFIX ?= PATH="$(PATHS):$(PATH)"
@@ -67,13 +69,12 @@ build/linked.apk: build/dex build/resources.zip
 
 crypto:
 	mkdir -p crypto
-	keytool -genkey -v -keystore crypto/my-key.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000
+	keytool -genkey -v -keystore $(KEYSTORE) -alias alias_name -keyalg RSA -keysize 2048 -validity 10000
 
 build/signed.apk: build/linked.apk
-	$(PREFIX) apksigner sign --ks crypto/my-key.keystore --ks-pass pass:changeit --out ./build/signed.apk ./build/linked.apk
+	$(PREFIX) apksigner sign --ks $(KEYSTORE) --ks-pass pass:changeit --out ./build/signed.apk ./build/linked.apk
 
 build/release.apk: build/signed.apk
 	$(PREFIX) zipalign -p -f -v 4 ./build/signed.apk ./build/release.apk
 
 .PHONY: build prep
-

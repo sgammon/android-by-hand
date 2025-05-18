@@ -1,0 +1,30 @@
+name: "Job - Build"
+
+"on":
+    workflow_dispatch: {}
+    workflow_call:
+        secrets:
+            APP_KEYSTORE:
+                required: true
+                description: "Signing Keystore"
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        name: "Android App"
+        runs-on: ubuntu-latest
+        container:
+            image: ghcr.io/sgammon/android-by-hand/ci:latest
+        steps:
+            - name: "Setup: Checkout"
+              uses: actions/checkout@v4
+              with:
+                fetch-depth: 2
+            - name: "Setup: Dependencies"
+              run: make libs
+            - name: "Setup: Signing"
+              run: mkdir -p crypto && echo "${{ secrets.APP_KEYSTORE }}" | base64 -d > crypto/sample.keystore
+            - name: "Build: Application"
+              run: make
