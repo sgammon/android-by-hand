@@ -52,6 +52,15 @@ git clone git@github.com:sgammon/android-by-hand.git && cd android-by-hand
 make
 ```
 
+### Usage with Elide
+
+[Elide][8] is a polyglot runtime which can run Kotlin directly; it also includes the Kotlin Compiler, built as a native binary.
+
+Pass `USE_ELIDE=yes` to use Elide in place of the stock Kotlin Compiler, which can accelerate the build even further. The output created by Elide is identical to stock `kotlinc` for a given version of Kotlin.
+
+> [!NOTE]
+> Elide supports `kotlinc` for this use case at `1.0.0-beta3-rc3` or greater.
+
 ## Sample CI
 
 The CI setup for this repo uses stock GitHub Actions runners. How is it able to build an Android app in less than a minute?
@@ -73,7 +82,7 @@ Other avoidance:
 
 ### Supply Chain Security
 
-This repo attempts to be minimal, secure, and manual all at once (an interestin mix!).
+This repo attempts to be minimal, secure, and manual all at once (an interesting mix!).
 
 - [x] Android app built in cleanroom environment
 - [x] Automatic dependency updates ([Dependabot][5])
@@ -82,7 +91,7 @@ This repo attempts to be minimal, secure, and manual all at once (an interestin 
 - [x] [Sigstore][3] attestation
 - [ ] CI images are built in a cleanroom environment
 - [ ] Strict workflow security: minimal permissions, sudo blocking, net auditing/blocking (StepSecurity)
-- [ ] All downloads (dependencies, containers, and so on) are pinned and verified with at least a sha256 digest
+- [ ] All downloads (dependencies, containers, and so on) are pinned and verified with at least an SHA1 digest
 - [ ] Minimal secret sharing: signer material only accessible to release env
 - [ ] [Sigstore][3] verification
 - [ ] [SLSA Level III][4] support

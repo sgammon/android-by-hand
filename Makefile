@@ -1,14 +1,16 @@
 ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 KOTLIN_VERSION ?= 2.1.21
-USE_ELIDE ?= no
+USE_ELIDE ?= yes
 COSIGN ?= no
 SIGNING ?= yes
 
+ELIDE ?= elide
 ANDROID_JAR ?= $(ANDROID_SDK)/platforms/android-$(APILEVEL)/android.jar
 CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
 BUILDTOOLS_VERSION ?= $(APILEVEL).0.0
-PATHS ?= $(ANDROID_SDK)/build-tools/$(BUILDTOOLS_VERSION)
+EXTRA_PATHS ?=
+PATHS ?= $(ANDROID_SDK)/build-tools/$(BUILDTOOLS_VERSION):$(EXTRA_PATHS)
 
 KEYSTORE ?= crypto/sample.keystore
 KOTLINC_ARGS ?= -Xplugin=libs/kotlin-android-extensions.jar -P plugin:org.jetbrains.kotlin.android:experimental=true -P plugin:org.jetbrains.kotlin.android.extensions:serialization=true
@@ -25,8 +27,8 @@ COSIGN_CMD ?= @echo "cosign skipped: cosign"
 endif
 
 ifeq ($(USE_ELIDE),yes)
-KOTLINC ?= elide kotlinc --
-JAVAC ?= elide javac
+KOTLINC ?= $(ELIDE) kotlinc --
+JAVAC ?= $(ELIDE) javac --
 else
 KOTLINC ?= kotlinc
 JAVAC ?= javac
@@ -72,7 +74,7 @@ build/classes:
 	mkdir -p build/classes
 
 build/classes/com/sample: build/classes
-	$(PREFIX) $(KOTLINC) -d build/classes -classpath $(CLASSPATH) src/main/java/MainActivity.kt
+	$(PREFIX) $(KOTLINC) -d build/classes -classpath=$(CLASSPATH) src/main/java/MainActivity.kt
 
 build/dex: build/classes/com/sample
 	mkdir -p build/dex
