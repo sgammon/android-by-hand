@@ -2,8 +2,6 @@
 
 set -e
 
-source ./config.sh
-
 # ----- Fail if JAVA_HOME isn't set
 
 if [ -z "$JAVA_HOME" ]; then

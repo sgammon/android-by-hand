@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:experimental
+
 FROM ghcr.io/sgammon/android-by-hand/ci-alpine:latest-${TARGETARCH}
 
 LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
@@ -9,19 +11,19 @@ ENV ANDROID_HOME=/opt/android/sdk \
     JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
     JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
 
-COPY config.sh /config.sh
-COPY prewarm.sh /prewarm.sh
-COPY android_setup.sh /android_setup.sh
-COPY elide_setup.sh /elide_setup.sh
-COPY kotlin_setup.sh /kotlin_setup.sh
-
-RUN chmod +x /*.sh && update-ca-certificates -f && /android_setup.sh && tree -L 4 /opt/android && /kotlin_setup.sh && /elide_setup.sh
-RUN /prewarm.sh && echo "PATH=$PATH" >> /etc/environment;
-RUN rm -fr /android_setup.sh /prewarm.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*
-
-RUN echo "Android build image:" \
-    && echo "  Android SDK: $(ls -l /opt/android/sdk)" \
-    && echo "  Java: $(java -version 2>&1 | head -n 1)" \
-    && echo "  Kotlin: $(kotlin -version 2>&1 | head -n 1)" \
-    && echo "  Elide: $(elide --version 2>&1 | head -n 1)" \
-    && echo "Done."
+RUN --security=sandbox --mount=type=bind,source=.,target=/builder \
+  update-ca-certificates -f \
+  && source /builder/config.sh \
+  && source /builder/android_setup.sh \
+  && tree -L 4 /opt/android \
+  && source /builder/kotlin_setup.sh \
+  && source /builder/elide_setup.sh \
+  && source /builder/prewarm.sh \
+  && echo "PATH=$PATH" >> /etc/environment \
+  && echo "export PATH=\"$PATH\"" >> /etc/profile \
+  && rm -fr /var/cache/* /tmp/* /var/tmp/* \
+  && echo "Android build image:" \
+  && echo "  Android SDK: $(ls -l /opt/android/sdk)" \
+  && echo "  Java: $(java -version 2>&1 | head -n 1)" \
+  && echo "  Kotlin: $(kotlin -version 2>&1 | head -n 1)" \
+  && echo "Done."

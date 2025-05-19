@@ -1,0 +1,9 @@
+base: &base
+
+containers: &containers
+  - *base
+  - ".github/scripts/*"
+
+app: &app
+  - *base
+  - "src/**/*.*"

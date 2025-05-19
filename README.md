@@ -122,11 +122,12 @@ This repo attempts to be minimal, secure, and manual all at once (an interesting
 - [x] [Sigstore][3] attestation
 - [x] All downloads (dependencies, containers, and so on) are pinned and verified with at least an SHA1 digest
 - [x] Single + aligned definition of all key dependencies
-- [ ] CI images are built in a cleanroom environment
+- [x] CI images are built in a cleanroom environment
+- [x] [SLSA Level III][4] support for CI env
 - [ ] Strict workflow security: minimal permissions, sudo blocking, net auditing/blocking (StepSecurity)
 - [ ] Minimal secret sharing: signer material only accessible to release env
 - [ ] [Sigstore][3] verification
-- [ ] [SLSA Level III][4] support
+- [ ] [SLSA Level III][4] end-to-end
 
 [0]: https://github.com/sgammon/android-by-hand/pkgs/container/android-by-hand%2Fci
 [1]: https://docs.github.com/en/actions/sharing-automations/reusing-workflows

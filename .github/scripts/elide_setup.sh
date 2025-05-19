@@ -2,8 +2,6 @@
 
 set -e
 
-source ./config.sh
-
 # elide only ships amd64 for now
 if [[ "$(uname -m)" != "x86_64" ]]; then
     echo "Elide only supports x86_64 architecture. Exiting."

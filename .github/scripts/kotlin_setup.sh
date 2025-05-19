@@ -2,8 +2,6 @@
 
 set -e
 
-source ./config.sh
-
 echo "Installing Kotlin (version $KOTLIN_VERSION)..."
 mkdir -p /opt/kotlinc
 curl -fSSL --tlsv1.2 --progress-bar https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip > kotlin-compiler-${KOTLIN_VERSION}.zip

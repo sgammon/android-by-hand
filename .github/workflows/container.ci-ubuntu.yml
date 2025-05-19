@@ -1,8 +1,7 @@
 name: "Container - CI - Ubuntu"
 
 "on":
-    workflow_dispatch: {}
-    workflow_call:
+    workflow_dispatch:
         inputs:
             runner:
                 type: string
@@ -28,6 +27,45 @@ name: "Container - CI - Ubuntu"
                 type: boolean
                 description: "CI Image Provenance"
                 default: false
+            sigstore:
+                type: boolean
+                description: "CI Image: Sigstore"
+                default: false
+            platforms:
+                type: string
+                description: "CI Image Platforms"
+                default: "linux/amd64,linux/arm64"
+
+    workflow_call:
+        inputs:
+            runner:
+                type: string
+                description: "Runner to use"
+                default: "ubuntu-latest"
+            arch:
+                type: string
+                description: "CI Architecture"
+                default: "amd64"
+            image:
+                type: string
+                description: "CI Image"
+                default: "ghcr.io/sgammon/android-by-hand/ci"
+            tag:
+                type: string
+                description: "CI Image: Tag"
+                default: "latest"
+            push:
+                type: boolean
+                description: "CI Image: Push"
+                default: false
+            provenance:
+                type: boolean
+                description: "CI Image: Provenance"
+                default: false
+            sigstore:
+                type: boolean
+                description: "CI Image: Sigstore"
+                default: false
             platforms:
                 type: string
                 description: "CI Image Platforms"
@@ -43,6 +81,9 @@ jobs:
         permissions:
             contents: read
             packages: write
+        outputs:
+            image: ${{ steps.image.outputs.image }}
+            digest: ${{ steps.build.outputs.digest }}
         steps:
             - name: "Setup: Harden Runner"
               uses: step-security/harden-runner@0634a2670c59f64b4a01f0f96f84700a4088b9f0 # v2.12.0
@@ -59,12 +100,37 @@ jobs:
               uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
             - name: "Setup: Build & Push"
               uses: docker/build-push-action@1dc73863535b631f98b2378be8619f83b136f4a0 # v6.17.0
+              id: build
               with:
                 context: ./.github/scripts
                 file: ./.github/scripts/Dockerfile.ubuntu
                 sbom: true
+                cache-to: type=gha,mode=max
+                cache-from: type=gha
                 platforms: ${{ inputs.platforms }}
                 provenance: ${{ inputs.provenance }}
                 push: ${{ inputs.push }}
                 tags: ${{ steps.meta.outputs.tags }}
                 annotations: ${{ steps.meta.outputs.annotations }}
+            - name: "Artifacts: Image Info"
+              id: image
+              run: |
+                  image_name="${{ inputs.image }}"
+                  echo "image=$image_name" >> "$GITHUB_OUTPUT"
+            - name: "Artifacts: Sigstore"
+              id: sigstore
+              if: inputs.sigstore
+              run: cosign sign -y -r ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+
+    provenance:
+      name: "Provenance"
+      needs: [build]
+      permissions:
+        actions: read # for detecting the Github Actions environment.
+        id-token: write # for creating OIDC tokens for signing.
+        packages: write # for uploading attestations.
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: slsa-framework/slsa-github-generator/.github/workflows/generator_container_slsa3.yml@v2.1.0
+      with:
+        image: ${{ needs.build.outputs.image }}
+        digest: ${{ needs.build.outputs.digest }}

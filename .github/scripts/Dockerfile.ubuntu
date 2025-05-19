@@ -1,9 +1,20 @@
+# syntax=docker/dockerfile:experimental
+
 FROM ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233
 
 LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
 LABEL org.opencontainers.image.description="Ubuntu builder image for Android-by-Hand sample"
 
-RUN apt-get update \
+ENV ANDROID_HOME="/opt/android/sdk" \
+    JAVA_HOME="/opt/jvm" \
+    PATH="/opt/kotlinc/bin:/opt/jvm/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
+    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
+
+SHELL ["/bin/bash", "-c"]
+
+RUN --security=sandbox --mount=type=bind,source=.,target=/builder \
+    apt-get update \
     && apt-get install -y --no-install-recommends \
       git=1:2.43.0-1ubuntu7.2 \
       curl=8.5.0-2ubuntu10.6 \
@@ -15,10 +26,7 @@ RUN apt-get update \
       libgomp1=14.2.0-4ubuntu2~24.04 \
       zip=3.0-13build1 \
       xz-utils=5.6.1+really5.4.5-1ubuntu0.2 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /var/log/dpkg.log /var/cache/*;
-
-RUN echo "Installing GraalVM..." \
+    && echo "Installing GraalVM..." \
     && if [ "$(uname -m)" = "x86_64" ]; then \
         GRAALVM_ARCH="x64"; \
       else \
@@ -37,25 +45,17 @@ RUN echo "Installing GraalVM..." \
     && update-alternatives --install /usr/bin/javap javap /opt/jvm/bin/javap 1 \
     && update-alternatives --install /usr/bin/javadoc javadoc /opt/jvm/bin/javadoc 1 \
     && update-alternatives --install /usr/bin/jarsigner jarsigner /opt/jvm/bin/jarsigner 1 \
-    && /opt/jvm/bin/java -version -Xshare:auto;
-
-COPY config.sh /config.sh
-COPY android_setup.sh /android_setup.sh
-COPY prewarm.sh /prewarm.sh
-COPY elide_setup.sh /elide_setup.sh
-COPY kotlin_setup.sh /kotlin_setup.sh
-
-ENV ANDROID_HOME="/opt/android/sdk" \
-    JAVA_HOME="/opt/jvm" \
-    PATH="/opt/kotlinc/bin:/opt/jvm/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
-    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
-
-RUN chmod +x /*.sh && /android_setup.sh && tree -L 4 /opt/android && /kotlin_setup.sh && /elide_setup.sh
-RUN /prewarm.sh
-RUN rm -fr /android_setup.sh /prewarm.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*
-
-RUN echo "Android build image:" \
+    && /opt/jvm/bin/java -version -Xshare:auto \
+    && update-ca-certificates -f \
+    && source /builder/config.sh \
+    && source /builder/android_setup.sh \
+    && tree -L 4 /opt/android \
+    && source /builder/kotlin_setup.sh \
+    && source /builder/elide_setup.sh \
+    && source /builder/prewarm.sh \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /var/log/dpkg.log /var/cache/* \
+    && echo "Android build image:" \
     && echo "  Android SDK: $(ls -l /opt/android/sdk)" \
     && echo "  Java: $(java -version 2>&1 | head -n 1)" \
     && echo "  Kotlin: $(kotlin -version 2>&1 | head -n 1)" \

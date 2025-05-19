@@ -7,8 +7,16 @@ permissions:
     contents: read
 
 jobs:
+    triage:
+        name: "Triage"
+        uses: ./.github/workflows/job.triage.yml
+        secrets: inherit
+        permissions:
+            contents: read
+
     build:
         name: "Build"
+        needs: [triage]
         uses: ./.github/workflows/job.build.yml
         secrets: inherit
         permissions:
