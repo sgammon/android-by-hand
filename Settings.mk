@@ -5,7 +5,7 @@
 ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 RELEASE ?= yes
-USE_ELIDE ?= yes
+USE_ELIDE ?= no
 COSIGN ?= no
 SIGNING ?= yes
 PUSH ?= yes
