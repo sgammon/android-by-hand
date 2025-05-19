@@ -1,5 +1,7 @@
 # android by hand
 
+[![CI - Push](https://github.com/sgammon/android-by-hand/actions/workflows/on.push.yml/badge.svg)](https://github.com/sgammon/android-by-hand/actions/workflows/on.push.yml)
+
 This repository defines a simple Android sample app, and everything needed to build it into a runnable APK; no traditional tooling (Gradle, Maven, etc.) is used.
 
 Instead, the app is assembled "by hand" on the command line, using tools like `kotlinc` and `d8` directly from a Makefile.

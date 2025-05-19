@@ -8,14 +8,18 @@ name: "Job - Build"
                 type: string
                 description: "Runner to use"
                 default: "ubuntu-latest"
+            arch:
+                type: string
+                description: "CI Architecture"
+                default: "amd64"
             image:
                 type: string
                 description: "CI Image"
-                default: "ghcr.io/sgammon/android-by-hand/ci"
+                default: "ghcr.io/sgammon/android-by-hand/ci-alpine-runner"
             version:
                 type: string
                 description: "CI Image Version"
-                default: "@sha256:07d50a8efac5baca9cf36bf04073329fcb04d0e66167382f2ec92bfe2ba3fe61"
+                default: "@sha256:f00ef6ca940ca91084380dd76eb89def65a0247b9efc558e25f58cc23683a7f9"
         outputs:
             artifact-id:
                 description: "Artifact ID"

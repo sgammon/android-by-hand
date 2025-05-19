@@ -6,7 +6,8 @@ LABEL org.opencontainers.image.description="Alpine builder image for Android-by-
 ENV ANDROID_HOME=/opt/android/sdk \
     JAVA_HOME=/usr/lib/jvm/zulu24-ca \
     PATH=/opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow"
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseParallelGC -XX:+UseCompactObjectHeaders" \
+    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseParallelGC -XX:+UseCompactObjectHeaders"
 
 COPY config.sh /config.sh
 COPY android_setup.sh /android_setup.sh

@@ -14,7 +14,8 @@ RUN apt-get update \
       make \
       libgomp1 \
       zip \
-    && apt-get clean;
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /var/log/dpkg.log /var/cache/*;
 
 RUN echo "Installing GraalVM..." \
     && if [ "$(uname -m)" = "x86_64" ]; then \
@@ -35,7 +36,7 @@ RUN echo "Installing GraalVM..." \
     && update-alternatives --install /usr/bin/javap javap /opt/jvm/bin/javap 1 \
     && update-alternatives --install /usr/bin/javadoc javadoc /opt/jvm/bin/javadoc 1 \
     && update-alternatives --install /usr/bin/jarsigner jarsigner /opt/jvm/bin/jarsigner 1 \
-    && /opt/jvm/bin/java -version;
+    && /opt/jvm/bin/java -version -Xshare:auto;
 
 COPY config.sh /config.sh
 COPY android_setup.sh /android_setup.sh
@@ -45,18 +46,15 @@ COPY kotlin_setup.sh /kotlin_setup.sh
 ENV ANDROID_HOME="/opt/android/sdk" \
     JAVA_HOME="/opt/jvm" \
     PATH="/opt/kotlinc/bin:/opt/jvm/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow"
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
+    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
 
 RUN chmod +x /*.sh \
     && /android_setup.sh \
     && tree -L 4 /opt/android \
     && /kotlin_setup.sh \
     && /elide_setup.sh \
-    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/* \
-    && rm -rf /tmp/* \
-    && rm -rf /var/tmp/*;
+    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*;
 
 RUN echo "Android build image:" \
     && echo "  Android SDK: $(ls -l /opt/android/sdk)" \

@@ -15,6 +15,12 @@ fi
 
 echo "Setting up Android CLI Tools..."
 curl -fSSL --tlsv1.2 --progress-bar "https://dl.google.com/android/repository/commandlinetools-linux-${CLITOOLS_VERSION}.zip" > commandlinetools-linux-${CLITOOLS_VERSION}.zip
+echo "Verifying Android CLI Tools checksum..."
+echo "$CLITOOLS_HASH commandlinetools-linux-${CLITOOLS_VERSION}.zip" | sha256sum -c -
+if [ $? -ne 0 ]; then
+    echo "SHA256 checksum verification failed!"
+    exit 1
+fi
 echo "Unpacking Android CLI Tools..."
 mkdir -p /opt/android/sdk
 unzip commandlinetools-linux-${CLITOOLS_VERSION}.zip -d /opt/android/sdk
@@ -27,6 +33,12 @@ mv /opt/android/sdk/cmdline-tools-latest /opt/android/sdk/cmdline-tools/latest
 
 echo "Setting up Android Tools..."
 curl -fSSL --tlsv1.2 --progress-bar https://dl.google.com/android/repository/platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip > platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip
+echo "Verifying Android Tools checksum..."
+echo "$TOOLS_HASH platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip" | sha256sum -c -
+if [ $? -ne 0 ]; then
+    echo "SHA256 checksum verification failed!"
+    exit 1
+fi
 echo "Unpacking Android Tools..."
 mkdir -p /opt/android/sdk
 unzip platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip -d /opt/android/sdk
@@ -54,5 +66,4 @@ echo "Installing Android SDK components..."
 
 yes y | sdkmanager --sdk_root=/opt/android/sdk --verbose --install \
     "platforms;android-${ANDROID_APILEVEL}" \
-    "build-tools;${TOOLS_VERSION}" \
-    "platform-tools";
+    "build-tools;${TOOLS_VERSION}";
