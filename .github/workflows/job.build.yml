@@ -15,11 +15,11 @@ name: "Job - Build"
             image:
                 type: string
                 description: "CI Image"
-                default: "ghcr.io/sgammon/android-by-hand/ci"
+                default: "ghcr.io/sgammon/android-by-hand/ci-alpine-runner"
             version:
                 type: string
                 description: "CI Image Version"
-                default: "@sha256:ad6dfee911dbe4f70a76c07629687c816cc50c47f7b4e01c63ec3847bd27d77d"
+                default: "@sha256:038471e871e49d7b0c7072e65c434e4aa5c0e8e0f9e70e5918ecb8087eb0a921"
         outputs:
             artifact-id:
                 description: "Artifact ID"
