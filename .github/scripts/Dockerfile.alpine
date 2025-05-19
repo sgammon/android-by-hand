@@ -5,7 +5,7 @@ LABEL org.opencontainers.image.description="Alpine builder image for Android-by-
 
 ENV ANDROID_HOME=/opt/android/sdk \
     JAVA_HOME=/usr/lib/jvm/zulu24-ca \
-    PATH=/opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PATH=/opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/opt/android/sdk/build-tools/34.0.0:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
     JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
 

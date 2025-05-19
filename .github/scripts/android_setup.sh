@@ -44,7 +44,7 @@ mkdir -p /opt/android/sdk
 unzip platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip -d /opt/android/sdk
 rm platform-tools_r${TOOLS_VERSION}-${TOOLS_PLATFORM}.zip
 
-export PATH=/opt/kotlinc/bin:$JAVA_HOME/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH=/opt/kotlinc/bin:$JAVA_HOME/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/build-tools/${TOOLS_VERSION}:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export ANDROID_HOME=/opt/android/sdk
 
 # ---- SDKManager installations
