@@ -10,11 +10,12 @@ permissions:
 
 jobs:
     triage:
-        name: "Triage"
+        name: "Build"
         uses: ./.github/workflows/job.triage.yml
         secrets: inherit
         permissions:
             contents: read
+            pull-requests: read
 
     build:
         name: "Build"
