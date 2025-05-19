@@ -5,6 +5,9 @@ contents:
   repositories:
     - https://dl-cdn.alpinelinux.org/alpine/edge/main
     - https://dl-cdn.alpinelinux.org/alpine/edge/community
+    - https://repos.azul.com/zulu/alpine
+  keyring:
+    - https://cdn.azul.com/public_keys/alpine-signing@azul.com-5d5dc44c.rsa.pub
   packages:
     - alpine-base
     - bash
@@ -19,13 +22,14 @@ contents:
     - tree
     - xz
     - libgomp
-    - openjdk21
+    - zulu24-jdk~=24.0.1
+    - tzdata
 
 cmd: /bin/bash -l
 
 environment:
-  PATH: /usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin:/usr/lib/jvm/java-21-openjdk/bin
-  JAVA_HOME: /usr/lib/jvm/java-21-openjdk
+  PATH: /usr/local/sbin:/opt/jvm/bin:/opt/kotlinc/bin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin:/usr/lib/jvm/zulu24-ca/bin
+  JAVA_HOME: /usr/lib/jvm/zulu24-ca
   ANDROID_SDK_HOME: /root/.android
   ANDROID_HOME: /opt/android/sdk
 

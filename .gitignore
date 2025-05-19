@@ -3,3 +3,4 @@ crypto/
 libs/
 .github/ci-img-alpine.tar
 sbom-*.spdx.json
+.github/scripts/config.sh

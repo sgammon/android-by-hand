@@ -1,6 +1,7 @@
 FROM ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233
 
 LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
+LABEL org.opencontainers.image.description="Ubuntu builder image for Android-by-Hand sample"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -10,22 +11,48 @@ RUN apt-get update \
       tar \
       tree \
       ca-certificates \
-      openjdk-21-jdk \
       make \
       libgomp1 \
-      zip;
+      zip \
+    && apt-get clean;
 
-COPY android_config.sh /android_config.sh
+RUN echo "Installing GraalVM..." \
+    && if [ "$(uname -m)" = "x86_64" ]; then \
+        GRAALVM_ARCH="x64"; \
+      else \
+        GRAALVM_ARCH="aarch64"; \
+      fi \
+    && curl -fSSL --tlsv1.2 --progress-bar https://download.oracle.com/graalvm/24/archive/graalvm-jdk-24_linux-${GRAALVM_ARCH}_bin.tar.gz > graalvm-jdk-24.tar.gz \
+    && curl -fSSL --tlsv1.2 --progress-bar https://download.oracle.com/graalvm/24/archive/graalvm-jdk-24_linux-${GRAALVM_ARCH}_bin.tar.gz.sha256 > graalvm-jdk-24.tar.gz.sha256 \
+    && echo "`cat graalvm-jdk-24.tar.gz.sha256 | xargs` graalvm-jdk-24.tar.gz" | sha256sum -c \
+    && mkdir -p /opt/jvm \
+    && tar -xzf graalvm-jdk-24.tar.gz -C /opt/jvm --strip-components=1 \
+    && rm graalvm-jdk-24.tar.gz \
+    && update-alternatives --install /usr/bin/java java /opt/jvm/bin/java 1 \
+    && update-alternatives --install /usr/bin/javac javac /opt/jvm/bin/javac 1 \
+    && update-alternatives --install /usr/bin/jar jar /opt/jvm/bin/jar 1 \
+    && update-alternatives --install /usr/bin/jlink jlink /opt/jvm/bin/jlink 1 \
+    && update-alternatives --install /usr/bin/javap javap /opt/jvm/bin/javap 1 \
+    && update-alternatives --install /usr/bin/javadoc javadoc /opt/jvm/bin/javadoc 1 \
+    && update-alternatives --install /usr/bin/jarsigner jarsigner /opt/jvm/bin/jarsigner 1 \
+    && /opt/jvm/bin/java -version;
+
+COPY config.sh /config.sh
 COPY android_setup.sh /android_setup.sh
 COPY elide_setup.sh /elide_setup.sh
 COPY kotlin_setup.sh /kotlin_setup.sh
+
+ENV ANDROID_HOME="/opt/android/sdk" \
+    JAVA_HOME="/opt/jvm" \
+    PATH="/opt/kotlinc/bin:/opt/jvm/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow"
 
 RUN chmod +x /*.sh \
     && /android_setup.sh \
     && tree -L 4 /opt/android \
     && /kotlin_setup.sh \
     && /elide_setup.sh \
-    && rm /android_setup.sh /android_config.sh /kotlin_setup.sh /elide_setup.sh \
+    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/* \
@@ -37,6 +64,3 @@ RUN echo "Android build image:" \
     && echo "  Kotlin: $(kotlin -version 2>&1 | head -n 1)" \
     && echo "  Elide: $(elide --version 2>&1 | head -n 1)" \
     && echo "Done."
-
-ENV ANDROID_HOME=/opt/android/sdk \
-    PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin;

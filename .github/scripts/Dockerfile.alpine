@@ -1,11 +1,14 @@
-FROM ghcr.io/sgammon/android-by-hand/ci-alpine:latest-amd64
+FROM ghcr.io/sgammon/android-by-hand/ci-alpine:latest-${TARGETARCH}
 
 LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
+LABEL org.opencontainers.image.description="Alpine builder image for Android-by-Hand sample"
 
 ENV ANDROID_HOME=/opt/android/sdk \
-    PATH=/opt/kotlinc/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    JAVA_HOME=/usr/lib/jvm/zulu24-ca \
+    PATH=/opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow"
 
-COPY android_config.sh /android_config.sh
+COPY config.sh /config.sh
 COPY android_setup.sh /android_setup.sh
 COPY elide_setup.sh /elide_setup.sh
 COPY kotlin_setup.sh /kotlin_setup.sh
@@ -16,7 +19,8 @@ RUN chmod +x /*.sh \
     && tree -L 4 /opt/android \
     && /kotlin_setup.sh \
     && /elide_setup.sh \
-    && rm /android_setup.sh /android_config.sh /kotlin_setup.sh /elide_setup.sh;
+    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh \
+    && echo "PATH=$PATH" >> /etc/environment;
 
 RUN echo "Android build image:" \
     && echo "  Android SDK: $(ls -l /opt/android/sdk)" \
