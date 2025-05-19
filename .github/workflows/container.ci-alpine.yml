@@ -120,6 +120,12 @@ jobs:
                 tag: ${{ inputs.base }}
             - name: "Image: Load Base"
               run: docker load < ./output.tar
+            - name: "Setup: Docker Auth"
+              uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
+              with:
+                registry: ghcr.io
+                username: ${{ github.actor }}
+                password: ${{ secrets.GITHUB_TOKEN }}
             - name: "Image: Build & Push"
               uses: docker/build-push-action@1dc73863535b631f98b2378be8619f83b136f4a0 # v6.17.0
               id: build
