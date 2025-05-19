@@ -94,6 +94,8 @@ jobs:
               with:
                 fetch-depth: 2
                 persist-credentials: false
+            - name: "Setup: Cosign"
+              uses: sigstore/cosign-installer@3454372f43399081ed03b604cb2d021dabca52bb # v3.8.1
             - name: "Setup: Image Metadata"
               id: meta
               uses: docker/metadata-action@902fa8ec7d6ecbf8d84d538b9b233a880e428804 # v5.7.0
