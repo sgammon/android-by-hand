@@ -19,7 +19,7 @@ name: "Job - Build"
             version:
                 type: string
                 description: "CI Image Version"
-                default: "@sha256:038471e871e49d7b0c7072e65c434e4aa5c0e8e0f9e70e5918ecb8087eb0a921"
+                default: "@sha256:1e7a4d3df919388fcd46ed33a3029093e364d15498b369cb0cddae82b33d5993"
         outputs:
             artifact-id:
                 description: "Artifact ID"

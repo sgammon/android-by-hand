@@ -5,7 +5,7 @@
 ANDROID_SDK ?= $(ANDROID_HOME)
 APILEVEL ?= 34
 RELEASE ?= yes
-USE_ELIDE ?= no
+USE_ELIDE ?= yes
 COSIGN ?= no
 SIGNING ?= yes
 PUSH ?= yes
@@ -19,7 +19,7 @@ export JAVA_TOOL_OPTIONS = --enable-native-access=ALL-UNNAMED --illegal-native-a
 export JAVA_OPTS ?= $(JAVA_TOOL_OPTIONS)
 
 ELIDE ?= elide
-ELIDE_VERSION ?= 1.0.0-beta2
+ELIDE_VERSION ?= 1.0.0-beta3-rc2
 
 ANDROID_JAR ?= $(ANDROID_SDK)/platforms/android-$(APILEVEL)/android.jar
 CLASSPATH ?= $(ANDROID_JAR):libs/kotlin-android-extensions.jar
