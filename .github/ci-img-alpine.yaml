@@ -24,6 +24,10 @@ contents:
     - libgomp
     - zulu24-jdk~=24.0.1
     - tzdata
+    - android-tools
+    - libc6-compat
+    - gcompat
+    - libstdc++
 
 cmd: /bin/bash -l
 

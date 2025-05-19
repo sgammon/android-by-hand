@@ -62,6 +62,4 @@ echo "source /etc/environment" >> ~/.bashrc
 
 echo "Installing Android SDK components..."
 
-yes y | sdkmanager --sdk_root=/opt/android/sdk --verbose --install \
-    "platforms;android-${ANDROID_APILEVEL}" \
-    "build-tools;${TOOLS_VERSION}";
+yes y | sdkmanager --sdk_root=/opt/android/sdk --verbose --install "platforms;android-${ANDROID_APILEVEL}" "build-tools;${TOOLS_VERSION}";
