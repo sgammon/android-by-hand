@@ -70,6 +70,13 @@ name: "Container - CI - Ubuntu"
                 type: string
                 description: "CI Image Platforms"
                 default: "linux/amd64,linux/arm64"
+        secrets:
+            COSIGN_PRIVATE_KEY:
+                required: true
+                description: "Cosign Private Key"
+            COSIGN_PASSWORD:
+                required: true
+                description: "Cosign Password"
 
 permissions:
     contents: read
@@ -133,7 +140,10 @@ jobs:
             - name: "Artifacts: Sigstore"
               id: sigstore
               if: inputs.sigstore
-              run: cosign sign -y -r ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+              run: cosign sign --yes -r --key env://COSIGN_PRIVATE_KEY ${{ inputs.image }}@${{ steps.build.outputs.digest }}
+              env:
+                COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+                COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
 
     provenance:
       name: "Provenance"
