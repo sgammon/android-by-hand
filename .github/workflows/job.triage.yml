@@ -69,13 +69,4 @@ jobs:
               id: filter
               uses: step-security/paths-filter@27924be12bc7fa48eac88958847638304d58f386 # v3.0.4
               with:
-                filters: |
-                    base: &base
-
-                    containers: &containers
-                    - *base
-                    - ".github/scripts/*"
-
-                    app: &app
-                    - *base
-                    - "src/**/*.*"
+                filters: .github/triage.yaml
