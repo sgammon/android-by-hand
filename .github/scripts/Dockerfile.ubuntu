@@ -5,15 +5,16 @@ LABEL org.opencontainers.image.description="Ubuntu builder image for Android-by-
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-      git \
-      curl \
-      unzip \
-      tar \
-      tree \
-      ca-certificates \
-      make \
-      libgomp1 \
-      zip \
+      git=1:2.43.0-1ubuntu7.2 \
+      curl=8.5.0-2ubuntu10.6 \
+      unzip=6.0-28ubuntu4.1 \
+      tar=1.35+dfsg-3build1 \
+      tree=2.1.1-2ubuntu3 \
+      ca-certificates=20240203 \
+      make=4.3-4.1build2 \
+      libgomp1=14.2.0-4ubuntu2~24.04 \
+      zip=3.0-13build1 \
+      xz-utils=5.6.1+really5.4.5-1ubuntu0.2 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* /var/log/dpkg.log /var/cache/*;
 
@@ -40,21 +41,19 @@ RUN echo "Installing GraalVM..." \
 
 COPY config.sh /config.sh
 COPY android_setup.sh /android_setup.sh
+COPY prewarm.sh /prewarm.sh
 COPY elide_setup.sh /elide_setup.sh
 COPY kotlin_setup.sh /kotlin_setup.sh
 
 ENV ANDROID_HOME="/opt/android/sdk" \
     JAVA_HOME="/opt/jvm" \
     PATH="/opt/kotlinc/bin:/opt/jvm/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
-    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
+    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/opt/jvm/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
 
-RUN chmod +x /*.sh \
-    && /android_setup.sh \
-    && tree -L 4 /opt/android \
-    && /kotlin_setup.sh \
-    && /elide_setup.sh \
-    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*;
+RUN chmod +x /*.sh && /android_setup.sh && tree -L 4 /opt/android && /kotlin_setup.sh && /elide_setup.sh
+RUN /prewarm.sh
+RUN rm -fr /android_setup.sh /prewarm.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*
 
 RUN echo "Android build image:" \
     && echo "  Android SDK: $(ls -l /opt/android/sdk)" \

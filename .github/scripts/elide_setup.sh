@@ -11,5 +11,5 @@ if [[ "$(uname -m)" != "x86_64" ]]; then
 fi
 
 echo "Installing Elide..."
-curl -sSL --tlsv1.2 elide.sh | bash -s - -- --install-rev=${ELIDE_VERSION} --debug --verbose
+curl -sSL --tlsv1.2 elide.sh | bash -s - -- --install-rev=${ELIDE_VERSION}
 echo "Elide installed."

@@ -15,7 +15,7 @@ CI_IMAGE ?= ghcr.io/sgammon/android-by-hand/ci
 CI_IMAGE_ALPINE ?= ghcr.io/sgammon/android-by-hand/ci-alpine
 
 # This build runs on JDK 24 normally. These flags will need tuning on earlier JDKs.
-export JAVA_TOOL_OPTIONS ?= --enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational -XX:+UseCompactObjectHeaders
+export JAVA_TOOL_OPTIONS = --enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -XX:-TieredCompilation -Xnoclassgc -Xshare:on -XX:SharedArchiveFile=$(JAVA_HOME)/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders
 export JAVA_OPTS ?= $(JAVA_TOOL_OPTIONS)
 
 ELIDE ?= elide

@@ -6,22 +6,18 @@ LABEL org.opencontainers.image.description="Alpine builder image for Android-by-
 ENV ANDROID_HOME=/opt/android/sdk \
     JAVA_HOME=/usr/lib/jvm/zulu24-ca \
     PATH=/opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseParallelGC -XX:+UseCompactObjectHeaders" \
-    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:+UseParallelGC -XX:+UseCompactObjectHeaders"
+    JAVA_TOOL_OPTIONS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders" \
+    JAVA_OPTS="--enable-native-access=ALL-UNNAMED --illegal-native-access=allow --sun-misc-unsafe-memory-access=allow -Xmx2g --finalization=disabled -XX:+UnlockExperimentalVMOptions -Xnoclassgc -Xshare:auto -XX:SharedArchiveFile=/usr/lib/jvm/zulu24-ca/lib/server/classes_coh.jsa -XX:-TieredCompilation -XX:+UseG1GC -XX:+UseCompactObjectHeaders"
 
 COPY config.sh /config.sh
+COPY prewarm.sh /prewarm.sh
 COPY android_setup.sh /android_setup.sh
 COPY elide_setup.sh /elide_setup.sh
 COPY kotlin_setup.sh /kotlin_setup.sh
 
-RUN chmod +x /*.sh \
-    && update-ca-certificates -f \
-    && /android_setup.sh \
-    && tree -L 4 /opt/android \
-    && /kotlin_setup.sh \
-    && /elide_setup.sh \
-    && rm /android_setup.sh /config.sh /kotlin_setup.sh /elide_setup.sh \
-    && echo "PATH=$PATH" >> /etc/environment;
+RUN chmod +x /*.sh && update-ca-certificates -f && /android_setup.sh && tree -L 4 /opt/android && /kotlin_setup.sh && /elide_setup.sh
+RUN /prewarm.sh && echo "PATH=$PATH" >> /etc/environment;
+RUN rm -fr /android_setup.sh /prewarm.sh /config.sh /kotlin_setup.sh /elide_setup.sh /var/cache/* /tmp/* /var/tmp/*
 
 RUN echo "Android build image:" \
     && echo "  Android SDK: $(ls -l /opt/android/sdk)" \

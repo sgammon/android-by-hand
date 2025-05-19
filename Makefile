@@ -76,7 +76,7 @@ ifeq ($(SIGNING),yes)
 DEPS += crypto
 endif
 
-prep: $(DEPS)  ## Prepare things like signing material.
+prep: prep-cds $(DEPS)  ## Prepare things like signing material.
 
 ifeq ($(SIGNING),yes)
 build: libs build/classes/com/sample build/dex build/linked.apk build/signed.apk build/release.apk  ## Build all targets.
@@ -93,6 +93,9 @@ libs:  ## Install libraries from Maven in 'libs/'.
 	echo "$$(cat libs/kotlin-android-extensions.jar.sha1 | xargs)  libs/kotlin-android-extensions.jar" | sha1sum -c
 	echo "$$(cat libs/kotlin-android-extensions-runtime.jar.sha1 | xargs)  libs/kotlin-android-extensions-runtime.jar" | sha1sum -c
 	@echo "Dependencies installed and verified."
+
+prep-cds:
+	JAVA_TOOL_OPTIONS="" JAVA_OPTS="" $(PREFIX) java -XX:+UnlockExperimentalVMOptions -XX:SharedArchiveFile=$(JAVA_HOME)/lib/server/classes_coh.jsa -XX:+UseG1GC -XX:+UseCompactObjectHeaders -Xlog:cds -Xshare:dump
 
 build/classes:
 	mkdir -p build/classes
