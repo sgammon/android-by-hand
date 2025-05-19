@@ -32,7 +32,7 @@ contents:
 cmd: /bin/bash -l
 
 environment:
-  PATH: /opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/opt/android/sdk/build-tools/34.0.0:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+  PATH: /opt/kotlinc/bin:/usr/lib/jvm/zulu24-ca/bin:/opt/android/sdk/cmdline-tools/latest/bin:/opt/android/sdk/platform-tools:/opt/android/sdk/build-tools/34.0.0:/root/elide:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
   JAVA_HOME: /usr/lib/jvm/zulu24-ca
   ANDROID_SDK_HOME: /root/.android
   ANDROID_HOME: /opt/android/sdk
