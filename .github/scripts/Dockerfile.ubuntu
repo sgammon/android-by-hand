@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:experimental
 
-FROM ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233
+FROM ubuntu@sha256:f3b7f1bdfaf22a0a8db05bb2b758535fe0e70d82bea4206f7549f89aa12922f4
 
 LABEL org.opencontainers.image.source="https://github.com/sgammon/android-by-hand"
 LABEL org.opencontainers.image.description="Ubuntu builder image for Android-by-Hand sample"
